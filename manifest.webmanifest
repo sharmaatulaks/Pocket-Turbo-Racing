@@ -1,0 +1,31 @@
+{
+  "name": "Pocket Turbo Racing — AKS",
+  "short_name": "Pocket Turbo",
+  "description": "Mini NFS-style arcade racing game with 5 cars, 4 upgrades, 3 circuits, Behind-the-Car 3D view, 2P split-screen & cheat codes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070b18",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pocket Turbo Racing — Mini NFS Arcade | AKS</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <!-- TOP BAR (Shown on menu screens) -->
+  <header id="topBar" class="top-bar">
+    <div class="brand" onclick="showScreen('title')">
+      <span class="brand-badge">TURBO</span>
+      <span class="brand-text">Pocket Turbo Racing</span>
+      <span class="aks-pill" title="Designed &amp; Built by Atul Kumar Sharma">AKS</span>
+    </div>
+    <div class="top-actions">
+      <div class="coin-pill" title="Your Coins">
+        <span class="coin-dot">$</span>
+        <span id="topCoins">0</span>
+      </div>
+      <button id="btnInstallApp" class="icon-btn install-btn hidden" type="button" title="Install as App">📲 Install</button>
+      <button id="btnCheats" class="icon-btn cheat-btn" type="button" title="Enter Cheat Codes">🔑 Cheats</button>
+      <button id="btnMute" class="icon-btn" type="button" title="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- TOAST / CHEAT BANNER -->
+  <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- ══════════════ SCREEN 1: TITLE ══════════════ -->
+  <section id="screenTitle" class="screen title-screen active">
+    <canvas id="titleBgCanvas" class="title-bg-canvas"></canvas>
+    <div class="title-overlay">
+      <div class="hero-card">
+        <div class="hero-tag">MINI NFS ARCADE • 5 CARS • 3 CIRCUITS</div>
+        <h1 class="hero-title">POCKET <span>TURBO</span></h1>
+        <p class="hero-sub">Drift corners, fire blue Nitro flames &amp; race Dad vs Kid side-by-side!</p>
+
+        <div class="mode-toggle" role="group" aria-label="Player Mode">
+          <button type="button" class="pill-btn active" data-pmode="1p" id="btnMode1P">👤 1 Player vs AI</button>
+          <button type="button" class="pill-btn" data-pmode="2p" id="btnMode2P">👥 2P Split-Screen</button>
+        </div>
+
+        <div class="diff-row" role="group" aria-label="Difficulty">
+          <button type="button" class="diff-pill active" data-diff="easy">Easy (Kid)</button>
+          <button type="button" class="diff-pill" data-diff="normal">Normal</button>
+          <button type="button" class="diff-pill" data-diff="pro">Pro (Dad!)</button>
+        </div>
+
+        <div class="mode-toggle" role="group" aria-label="Camera View">
+          <button type="button" class="pill-btn view-pill active" data-cam="chase" id="btnCamChase">🚘 Behind-the-Car 3D</button>
+          <button type="button" class="pill-btn view-pill" data-cam="top" id="btnCamTop">🦅 Top-Down</button>
+        </div>
+
+        <div class="hero-btns">
+          <button id="btnQuickRace" type="button" class="btn btn-primary btn-xl">🏁 RACE NOW</button>
+          <button id="btnOpenGarage" type="button" class="btn btn-secondary btn-lg">🚗 GARAGE &amp; UPGRADES</button>
+          <button id="btnOpenTracks" type="button" class="btn btn-outline btn-lg">🗺️ CHOOSE CIRCUIT</button>
+        </div>
+
+        <div class="controls-strip">
+          <div><strong>1P:</strong> WASD / Arrows &bull; <kbd>Space</kbd> / <kbd>Shift</kbd> Nitro &bull; <kbd>V</kbd> Camera &bull; <kbd>H</kbd> Horn</div>
+          <div><strong>2P Split:</strong> P1 <kbd>WASD</kbd>+<kbd>L-Shift</kbd> &bull; P2 <kbd>Arrows</kbd>+<kbd>Enter</kbd></div>
+        </div>
+        <div class="aks-credit">
+          <span>Designed &amp; Built by <strong>Atul Kumar Sharma</strong></span>
+          <span class="aks-pill">AKS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SCREEN 2: GARAGE & UPGRADES ══════════════ -->
+  <section id="screenGarage" class="screen menu-screen hidden">
+    <div class="menu-wrap">
+      <div class="section-head">
+        <button type="button" class="btn btn-outline btn-sm" onclick="showScreen('title')">← Back</button>
+        <h2>🚗 Garage &amp; Upgrades</h2>
+        <button type="button" class="btn btn-primary btn-sm" onclick="showScreen('tracks')">Pick Circuit →</button>
+      </div>
+
+      <div id="garageP2Banner" class="p2-banner hidden">
+        <span>Selecting for:</span>
+        <button type="button" class="pill-btn active" id="gTabP1" onclick="setGaragePlayer(0)">P1 Car</button>
+        <button type="button" class="pill-btn" id="gTabP2" onclick="setGaragePlayer(1)">P2 Car</button>
+      </div>
+
+      <div class="garage-grid">
+        <!-- Left: Car Preview & Paint -->
+        <div class="panel showcase-panel">
+          <div class="showcase-stage">
+            <canvas id="garageCarCanvas" width="440" height="240"></canvas>
+            <div id="garageCarTag" class="car-tag">Starter</div>
+          </div>
+          <h3 id="garageCarName">Swift GT</h3>
+          <p id="garageCarDesc" class="muted">Balanced sporty hatchback.</p>
+
+          <div class="stat-list" id="garageStats"></div>
+
+          <div class="custom-row">
+            <div class="custom-label">Paint Color <span class="free-chip">FREE</span></div>
+            <div id="paintSwatches" class="swatch-row"></div>
+          </div>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkUnderglow" />
+            <span>✨ Neon Underglow <em class="free-chip">FREE</em></span>
+          </label>
+
+          <div id="garageActionRow" class="garage-action"></div>
+        </div>
+
+        <!-- Right: Upgrades & 5-Car Picker -->
+        <div class="garage-right">
+          <div class="panel">
+            <div class="panel-title">🔧 Performance Upgrades <span id="upgCarLabel" class="muted-sm"></span></div>
+            <div id="upgradeGrid" class="upgrade-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">🏎️ All 5 Cars</div>
+            <div id="carPickerRow" class="car-picker-row"></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-aks-foot">
+        <span>Designed &amp; Built by <strong>Atul Kumar Sharma</strong></span>
+        <span class="aks-pill">AKS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SCREEN 3: CIRCUIT SELECT ══════════════ -->
+  <section id="screenTracks" class="screen menu-screen hidden">
+    <div class="menu-wrap">
+      <div class="section-head">
+        <button type="button" class="btn btn-outline btn-sm" onclick="showScreen('title')">← Back</button>
+        <h2>🗺️ Choose Circuit (3 Laps)</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="showScreen('garage')">Garage</button>
+      </div>
+
+      <div id="trackGrid" class="track-grid"></div>
+
+      <div class="track-footer">
+        <button id="btnStartSelectedRace" type="button" class="btn btn-primary btn-xl">🏁 START RACE</button>
+      </div>
+      <div class="menu-aks-foot">
+        <span>Designed &amp; Built by <strong>Atul Kumar Sharma</strong></span>
+        <span class="aks-pill">AKS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SCREEN 4: ACTIVE RACE ══════════════ -->
+  <section id="screenRace" class="screen race-screen hidden">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top-Center Countdown / Lap Banner -->
+    <div id="centerBanner" class="center-banner hidden"></div>
+
+    <!-- Top-Left & Top-Right Race Controls -->
+    <div class="race-topbar">
+      <div id="activeCheatPills" class="cheat-pills"></div>
+      <div class="race-top-btns">
+        <button type="button" class="hud-btn wide" id="raceCamBtn" onclick="toggleCameraMode()" title="Switch Camera View (V)">🚘 3D</button>
+        <button type="button" class="hud-btn" onclick="togglePause()" title="Pause (P)">⏸</button>
+        <button type="button" class="hud-btn" onclick="toggleMute()" id="raceMuteBtn" title="Sound">🔊</button>
+      </div>
+    </div>
+
+    <!-- Subtle Portrait Rotate Hint (Mobile Portrait Only) -->
+    <div class="rotate-hint">🔄 Rotate phone sideways for the best 3D racing view!</div>
+
+    <!-- Subtle AKS In-Game Watermark -->
+    <div id="raceAksBadge" class="race-aks-badge">
+      <span class="aks-pill sm">AKS</span>
+      <span>Atul Kumar Sharma</span>
+    </div>
+
+    <!-- 1P HUD -->
+    <div id="hud1P" class="hud-layer">
+      <div class="hud-tl">
+        <div class="hud-stat"><span class="hud-lbl">POS</span><span id="h1Pos" class="hud-val gold">1st</span><span class="hud-sub">/4</span></div>
+        <div class="hud-stat"><span class="hud-lbl">LAP</span><span id="h1Lap" class="hud-val">1/3</span></div>
+        <div class="hud-stat"><span class="hud-lbl">TIME</span><span id="h1Time" class="hud-val sm">00:00.0</span></div>
+        <div class="hud-stat"><span class="hud-lbl">COINS</span><span id="h1Coins" class="hud-val gold sm">+0</span></div>
+      </div>
+      <div class="hud-br">
+        <div class="speed-box">
+          <span id="h1Speed" class="speed-num">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+        <div class="nitro-wrap">
+          <div class="nitro-lbl">🔥 NITRO <span id="h1NitroTxt">100%</span></div>
+          <div class="nitro-bar"><div id="h1NitroFill" class="nitro-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2P Compact Split HUD -->
+    <div id="hud2P" class="hud-layer hidden">
+      <div class="hud-p-strip left">
+        <span class="p-badge p1">P1</span>
+        <span id="h2P1Pos" class="hud-mini gold">1st</span>
+        <span id="h2P1Lap" class="hud-mini">L1/3</span>
+        <span id="h2P1Spd" class="hud-mini">0</span>
+        <div class="nitro-bar mini"><div id="h2P1Nitro" class="nitro-fill"></div></div>
+      </div>
+      <div class="hud-p-strip right">
+        <span class="p-badge p2">P2</span>
+        <span id="h2P2Pos" class="hud-mini gold">2nd</span>
+        <span id="h2P2Lap" class="hud-mini">L1/3</span>
+        <span id="h2P2Spd" class="hud-mini">0</span>
+        <div class="nitro-bar mini"><div id="h2P2Nitro" class="nitro-fill p2"></div></div>
+      </div>
+    </div>
+
+    <!-- Touch Controls (Mobile / Tablet, 1P only) -->
+    <div id="touchControls" class="touch-controls hidden">
+      <div class="touch-group left">
+        <button type="button" class="touch-btn" data-tkey="left">◀</button>
+        <button type="button" class="touch-btn" data-tkey="right">▶</button>
+      </div>
+      <div class="touch-group right">
+        <button type="button" class="touch-btn nitro" data-tkey="nitro">🔥</button>
+        <button type="button" class="touch-btn brake" data-tkey="down">▼</button>
+        <button type="button" class="touch-btn gas" data-tkey="up">▲</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ PAUSE MODAL ══════════════ -->
+  <div id="pauseModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>⏸ Paused</h2>
+      <div class="modal-btns">
+        <button type="button" class="btn btn-primary btn-lg" onclick="togglePause()">▶ Resume</button>
+        <button type="button" class="btn btn-secondary" onclick="restartRace()">↻ Restart Race</button>
+        <button type="button" class="btn btn-outline" onclick="exitRaceTo('garage')">🚗 Garage</button>
+        <button type="button" class="btn btn-outline" onclick="exitRaceTo('title')">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ RESULTS MODAL ══════════════ -->
+  <div id="resultsModal" class="modal hidden">
+    <div class="modal-card results-card">
+      <div id="resTrophy" class="res-trophy">🏆</div>
+      <h2 id="resHeading">1ST PLACE!</h2>
+      <p id="resSub" class="muted">Awesome driving!</p>
+      <div id="resStandings" class="standings-list"></div>
+      <div id="resRewards" class="rewards-grid"></div>
+      <div class="modal-btns row">
+        <button type="button" class="btn btn-primary btn-lg" onclick="restartRace()">🔁 Race Again</button>
+        <button type="button" class="btn btn-secondary btn-lg" onclick="exitRaceTo('garage')">🔧 Upgrade Car</button>
+        <button type="button" class="btn btn-outline" onclick="exitRaceTo('tracks')">🗺️ Next Circuit</button>
+      </div>
+      <div class="aks-credit compact">
+        <span>Designed &amp; Built by <strong>Atul Kumar Sharma</strong></span>
+        <span class="aks-pill sm">AKS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ CHEAT CODE MODAL ══════════════ -->
+  <div id="cheatModal" class="modal hidden" onclick="if(event.target===this) closeCheatModal()">
+    <div class="modal-card cheat-card">
+      <div class="modal-head">
+        <h2>🔑 Secret Cheat Codes</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeCheatModal()">✕</button>
+      </div>
+      <p class="muted-sm">Type a secret code to unlock cars, add coins, or turn on fun turbo modes! Unlocks stay saved automatically.</p>
+      <form id="cheatForm" class="cheat-form">
+        <input id="cheatInput" type="text" placeholder="Enter code (e.g. SUPERALL)" autocomplete="off" spellcheck="false" />
+        <button type="submit" class="btn btn-primary">Activate</button>
+      </form>
+      <div id="cheatFeedback" class="cheat-feedback"></div>
+
+      <div id="cheatToggleSummary" class="cheat-active-list"></div>
+
+      <button type="button" id="btnToggleCheatList" class="link-btn" onclick="toggleCheatSheet()">Show Code List ▾</button>
+      <div id="cheatSheet" class="cheat-sheet hidden"></div>
+
+      <div class="cheat-footer">
+        <button type="button" class="btn btn-danger-outline btn-sm" onclick="resetSaveConfirm()">Reset Entire Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=7"></script>
+  <script src="audio.js?v=7"></script>
+  <script src="render3D.js?v=7"></script>
+  <script src="game.js?v=7"></script>
+</body>
+</html>
